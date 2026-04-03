@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Burger On Time | عالم البرجر</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ffbc0d;
+            --secondary: #e3000e;
+            --dark-bg: #050505;
+            --card-bg: #121212;
+            --accent: #ff9f1a;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+        body { background: var(--dark-bg); color: white; overflow-x: hidden; scroll-behavior: smooth; }
+
+        /* --- التحميل والأنيميشن --- */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- Navbar --- */
+        nav {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 8%; background: rgba(0, 0, 0, 0.9);
+            position: fixed; width: 100%; top: 0; z-index: 1000;
+            backdrop-filter: blur(10px); border-bottom: 1px solid #333;
+        }
+
+        .logo { font-size: 28px; font-weight: 900; color: var(--primary); text-shadow: 0 0 10px rgba(255, 188, 13, 0.3); }
+
+        .nav-links { display: flex; gap: 25px; list-style: none; }
+        .nav-links a { text-decoration: none; color: white; font-weight: 700; transition: 0.3s; }
+        .nav-links a:hover { color: var(--primary); }
+
+        .cart-trigger { position: relative; cursor: pointer; font-size: 24px; color: var(--primary); }
+        #cart-count {
+            position: absolute; top: -10px; right: -12px;
+            background: var(--secondary); font-size: 12px;
+            width: 22px; height: 22px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        /* --- Hero Section --- */
+        .hero {
+            height: 100vh;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.4), var(--dark-bg)), 
+                        url('https://images.unsplash.com/photo-1550547660-d9450f859349?w=1600');
+            background-size: cover; background-position: center;
+            text-align: center; animation: fadeIn 1.5s ease;
+        }
+
+        .hero h1 { font-size: clamp(2.5rem, 8vw, 5rem); line-height: 1.1; margin-bottom: 20px; font-weight: 900; }
+        .hero h1 span { color: var(--primary); text-shadow: 0 0 20px rgba(255, 188, 13, 0.5); }
+        .hero p { font-size: 1.5rem; max-width: 600px; color: #ccc; margin-bottom: 30px; }
+
+        /* --- Filter Tabs --- */
+        .filter-container {
+            display: flex; justify-content: center; gap: 15px; margin: 50px 0;
+        }
+
+        .filter-btn {
+            padding: 12px 30px; border: 2px solid var(--primary); background: transparent;
+            color: white; border-radius: 50px; cursor: pointer; font-weight: bold;
+            transition: 0.4s;
+        }
+
+        .filter-btn.active, .filter-btn:hover {
+            background: var(--primary); color: black; box-shadow: 0 0 15px var(--primary);
+        }
+
+        /* --- Menu Grid --- */
+        .container { padding: 0 8% 100px; }
+        .menu-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px;
+        }
+
+        .burger-card {
+            background: var(--card-bg); border-radius: 25px; padding: 20px;
+            border: 1px solid #222; transition: 0.4s; position: relative;
+            overflow: hidden; animation: fadeInUp 0.6s ease forwards;
+        }
+
+        .burger-card:hover {
+            transform: translateY(-15px); border-color: var(--primary);
+            box-shadow: 0 10px 30px rgba(255, 188, 13, 0.1);
+        }
+
+        .badge {
+            position: absolute; top: 15px; left: 15px; background: var(--secondary);
+            padding: 5px 15px; border-radius: 20px; font-size: 12px; font-weight: bold;
+        }
+
+        .burger-card img { width: 100%; border-radius: 20px; margin-bottom: 15px; }
+        .burger-card h3 { font-size: 1.5rem; margin-bottom: 10px; }
+        .burger-card p { color: #888; font-size: 0.9rem; height: 40px; }
+
+        .price-row {
+            display: flex; justify-content: space-between; align-items: center; margin-top: 20px;
+        }
+        .price-tag { font-size: 1.6rem; font-weight: 900; color: var(--primary); }
+
+        .add-btn {
+            background: var(--primary); color: black; border: none;
+            width: 45px; height: 45px; border-radius: 12px; cursor: pointer;
+            font-size: 20px; transition: 0.3s;
+        }
+        .add-btn:hover { background: white; transform: rotate(90deg); }
+
+        /* --- Sidebar Cart --- */
+        .cart-sidebar {
+            position: fixed; top: 0; left: -100%; width: 380px; height: 100%;
+            background: #0d0d0d; z-index: 2000; transition: 0.5s; padding: 40px;
+            box-shadow: 10px 0 30px rgba(0,0,0,0.8);
+        }
+        .cart-sidebar.active { left: 0; }
+
+        /* --- Flying Ball Animation --- */
+        .fly-item {
+            position: fixed; width: 40px; height: 40px; background: var(--primary);
+            border-radius: 50%; z-index: 9999; pointer-events: none;
+            box-shadow: 0 0 15px var(--primary);
+        }
+
+        /* --- Success Modal --- */
+        .modal-overlay {
+            position: fixed; top:0; left:0; width:100%; height:100%;
+            background: rgba(0,0,0,0.95); display: none; 
+            justify-content:center; align-items:center; z-index:3000;
+        }
+        .modal {
+            background: #111; padding: 40px; border-radius: 30px;
+            max-width: 450px; width: 90%; text-align: center; border: 2px solid var(--primary);
+        }
+        .modal input {
+            width: 100%; padding: 15px; margin: 10px 0; background: #222;
+            border: 1px solid #444; color: white; border-radius: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .cart-sidebar { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo"><i class="fas fa-fire"></i> BURGER ON TIME</div>
+        <ul class="nav-links">
+            <li><a href="#">الرئيسية</a></li>
+            <li><a href="#menu">المنيو</a></li>
+            <li><a href="#contact">العنوان</a></li>
+        </ul>
+        <div class="cart-trigger" onclick="toggleCart()">
+            <i class="fas fa-shopping-bag"></i>
+            <span id="cart-count">0</span>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <h1>طعم <span>اللحم الحقيقي</span><br>في كل قطمة</h1>
+        <p>أكثر من 30 صنف من البرجر المشوي والدجاج المقرمش بخلطتنا السرية</p>
+        <button class="filter-btn active" style="padding: 15px 40px;" onclick="document.getElementById('menu').scrollIntoView()">استعرض المنيو</button>
+    </section>
+
+    <div class="container" id="menu">
+        <div class="filter-container">
+            <button class="filter-btn active" onclick="filterMenu('all', this)">الكل</button>
+            <button class="filter-btn" onclick="filterMenu('beef', this)">لحم (Beef)</button>
+            <button class="filter-btn" onclick="filterMenu('chicken', this)">دجاج (Chicken)</button>
+        </div>
+
+        <div class="menu-grid" id="main-grid">
+            </div>
+    </div>
+
+    <div class="cart-sidebar" id="cart-sidebar">
+        <h2 style="margin-bottom: 30px;">سلة الطلبات <i class="fas fa-utensils"></i></h2>
+        <div id="cart-items-container" style="max-height: 60vh; overflow-y: auto;"></div>
+        <div style="margin-top: 30px; border-top: 1px solid #333; padding-top: 20px;">
+            <h3 style="display:flex; justify-content:space-between;">
+                <span>الإجمالي:</span>
+                <span style="color:var(--primary)"><span id="total-price">0</span> ج.م</span>
+            </h3>
+            <button class="filter-btn active" style="width:100%; margin-top:20px;" onclick="openCheckout()">إتمام الشراء</button>
+            <button class="filter-btn" style="width:100%; margin-top:10px; border-color:#444" onclick="toggleCart()">إغلاق</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-overlay">
+        <div class="modal" id="modal-content">
+            <div id="form-step">
+                <h2 style="color:var(--primary)">أين نرسل السعادة؟</h2>
+                <p style="margin-bottom: 20px; color: #888;">برجاء إدخال بيانات التوصيل</p>
+                <input type="text" id="cust-name" placeholder="الاسم بالكامل">
+                <input type="text" id="cust-phone" placeholder="رقم الهاتف">
+                <input type="text" id="cust-address" placeholder="العنوان بالتفصيل">
+                <button class="filter-btn active" style="width:100%; margin-top:20px;" onclick="submitOrder()">تأكيد الأوردر</button>
+            </div>
+            <div id="thanks-step" style="display:none">
+                <i class="fas fa-check-circle" style="font-size: 70px; color: #28a745;"></i>
+                <h2 style="margin-top: 20px;">شكراً لشرائك!</h2>
+                <p>طلبك قيد التحضير وسيصلك خلال 30 دقيقة</p>
+                <button class="filter-btn active" style="margin-top:20px;" onclick="location.reload()">العودة للمنيو</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const products = [
+            // Beef
+            { id: 1, type: 'beef', name: 'بيف كلاسيك', price: 120, img: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400' },
+            { id: 2, type: 'beef', name: 'برجر القنبلة', price: 180, img: 'https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?w=400' },
+            { id: 3, type: 'beef', name: 'دبل تشيز برجر', price: 150, img: 'https://images.unsplash.com/photo-1550547660-d9450f859349?w=400' },
+            { id: 4, type: 'beef', name: 'مشروم سويس', price: 165, img: 'https://images.unsplash.com/photo-1586816001966-79b736744398?w=400' },
+            { id: 5, type: 'beef', name: 'باربيكيو بيكن', price: 175, img: 'https://images.unsplash.com/photo-1571091718767-18b5b1457add?w=400' },
+            // Chicken
+            { id: 6, type: 'chicken', name: 'زنجر سوبريم', price: 110, img: 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?w=400' },
+            { id: 7, type: 'chicken', name: 'تشيكن رانش', price: 130, img: 'https://images.unsplash.com/photo-1610614819513-58e34989848b?w=400' },
+            { id: 8, type: 'chicken', name: 'دجاج مقرمش عملاق', price: 160, img: 'https://images.unsplash.com/photo-1513185158878-8d8c196b3c6c?w=400' },
+            { id: 9, type: 'chicken', name: 'بافلو حار', price: 125, img: 'https://images.unsplash.com/photo-1562967914-608f82629710?w=400' }
+        ];
+
+        let cart = [];
+
+        // توليد 30 صنف
+        function initMenu() {
+            const grid = document.getElementById('main-grid');
+            grid.innerHTML = '';
+            for(let i=0; i<30; i++) {
+                const p = products[i % products.length];
+                grid.innerHTML += `
+                    <div class="burger-card" data-type="${p.type}">
+                        <span class="badge">${p.type === 'beef' ? 'لحم فريش' : 'دجاج مقرمش'}</span>
+                        <img src="${p.img}" alt="${p.name}">
+                        <h3>${p.name} #${i+1}</h3>
+                        <p>قطعة جامبو مع صوص الشيدر السايح والخضروات الطازجة.</p>
+                        <div class="price-row">
+                            <span class="price-tag">${p.price} ج.م</span>
+                            <button class="add-btn" onclick="addToCart(event, '${p.name}', ${p.price})">+</button>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function filterMenu(type, btn) {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            
+            document.querySelectorAll('.burger-card').forEach(card => {
+                if(type === 'all' || card.dataset.type === type) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        function addToCart(e, name, price) {
+            cart.push({name, price});
+            
+            // Flying animation
+            const ball = document.createElement('div');
+            ball.className = 'fly-item';
+            ball.style.left = e.clientX + 'px';
+            ball.style.top = e.clientY + 'px';
+            document.body.appendChild(ball);
+
+            const cartIcon = document.querySelector('.cart-trigger');
+            const rect = cartIcon.getBoundingClientRect();
+
+            setTimeout(() => {
+                ball.style.left = rect.left + 'px';
+                ball.style.top = rect.top + 'px';
+                ball.style.transform = 'scale(0.1)';
+                ball.style.opacity = '0';
+                ball.style.transition = 'all 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
+            }, 50);
+
+            setTimeout(() => {
+                ball.remove();
+                updateCartUI();
+            }, 750);
+        }
+
+        function updateCartUI() {
+            document.getElementById('cart-count').innerText = cart.length;
+            const container = document.getElementById('cart-items-container');
+            container.innerHTML = cart.map((item, idx) => `
+                <div style="display:flex; justify-content:space-between; margin-bottom:15px; background:#1a1a1a; padding:10px; border-radius:10px;">
+                    <span>${item.name}</span>
+                    <span style="color:var(--primary)">${item.price} ج.م <i class="fas fa-times" onclick="removeItem(${idx})" style="margin-right:10px; cursor:pointer; color:red"></i></span>
+                </div>
+            `).join('');
+            document.getElementById('total-price').innerText = cart.reduce((s, i) => s + i.price, 0);
+        }
+
+        function removeItem(idx) {
+            cart.splice(idx, 1);
+            updateCartUI();
+        }
+
+        function toggleCart() {
+            document.getElementById('cart-sidebar').classList.toggle('active');
+        }
+
+        function openCheckout() {
+            if(cart.length === 0) return alert("سلتك فارغة!");
+            document.getElementById('modal-overlay').style.display = 'flex';
+        }
+
+        function submitOrder() {
+            const n = document.getElementById('cust-name').value;
+            const p = document.getElementById('cust-phone').value;
+            const a = document.getElementById('cust-address').value;
+            if(n && p && a) {
+                document.getElementById('form-step').style.display = 'none';
+                document.getElementById('thanks-step').style.display = 'block';
+            } else {
+                alert("برجاء ملء جميع البيانات");
+            }
+        }
+
+        window.onload = initMenu;
+    </script>
+</body>
+</html>
